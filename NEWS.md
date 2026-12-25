@@ -1,6 +1,7 @@
 # peeblestoolbox 0.3.0.9000
 
 - Development version following the v0.3.0 release.
+- Added `save_peebles_social()` for Twitter/X, Threads and Bluesky chart PNGs.
 - Added MySQL type profiling, multi-year profile merging and CREATE TABLE
   generation adapted from the EPA TRI warehouse project.
 - Added `ap_city()` for U.S. city labels with AP state abbreviations.
