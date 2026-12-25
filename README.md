@@ -180,6 +180,26 @@ tracts <- get_state_tracts()
 The existing `get_ga_acs()` and `get_ga_*()` boundary functions always select
 Georgia and remain available for older projects.
 
+### Draft a MySQL table definition
+
+These development helpers work offline. Read identifiers as character strings
+so leading zeros survive. Scan the data, review the suggested widths and types,
+then print the SQL. No function here executes the statement.
+
+```r
+payments <- data.frame(zip = c("00123", "30301"), amount = c("12.50", "9"))
+profile <- warehouse_suggest_types(payments)
+print(profile)
+review <- warehouse_merge_type_profiles(list(current = profile))
+review$final_type[review$column == "amount"] <- "DECIMAL(12,2)"
+cat(warehouse_create_table_sql("payments", review))
+```
+
+For multiple years, pass a named list of profiles to the merger. Review blank
+columns, identifiers and future growth before using observed widths. For a
+single file you can also set `profile$final_type <- profile$suggested_type`
+and edit that column before passing the profile to the writer.
+
 ### Connecting to your cloud repository
 
 Do you frequently have to log in to a data warehouse or another cloud database
@@ -306,7 +326,7 @@ copy, modify, publish, and distribute it subject to the license's notice and dis
 ## Function reference you can paste into an AI chat window
 
 Copy the entire block below into a chat when the AI cannot read this repository.
-It describes all 34 exported functions in the current package (development
+It describes all 37 exported functions in the current package (development
 version 0.3.0.9000), including the Georgia shortcuts. The examples and setup
 instructions elsewhere in this README provide additional context.
 
@@ -533,6 +553,21 @@ AP CITY LABELS (1 function)
     return NA. Unknown or conflicting states raise an error.
     Example: df$label <- ap_city(df$city, df$state).
     Atlanta in Georgia stands alone, while Atlanta in Texas gets ", Texas".
+
+MYSQL TABLE DESIGN (3 functions, development version, no database connection)
+35. warehouse_suggest_types(data, max_varchar = 255L, mostly_numeric_share = 0.02)
+    Scan all values as trimmed strings. Return a data frame with one row per
+    column, suggested_type, blank and failure counts, max_length, notes and
+    examples of numeric exceptions. Review identifiers and blank-only fields.
+36. warehouse_merge_type_profiles(profiles)
+    Pass a named list of profiles, e.g. list(current = profile). Returns column,
+    final_type, types_by_year and years_with_values in first-seen column order.
+    Review and edit final_type before generating SQL.
+37. warehouse_create_table_sql(table, column_types)
+    Return a CREATE TABLE string without executing it. Supply a table name
+    and a data frame with column and final_type. Use letters, digits and
+    underscores only, lowercase for columns. Allowed types are INT, BIGINT,
+    DATE, TEXT, VARCHAR(1-255) and DECIMAL(p,s) with p <= 65 and s <= min(p,30).
 
 When proposing code, choose the relevant helpers from this reference and use
 their actual argument names. Keep data-vintage choices explicit. Use ordinary
