@@ -275,6 +275,27 @@ ap_city(c("Washington", "Charlotte"), c("DC", "NC"))
 #> [1] "Washington" "Charlotte, N.C."
 ```
 
+### Paste a table into Slack
+
+The development version includes a helper adapted from Script 18b in the FBI
+crime data project. Copy the output of `cat()`, including the triple backticks,
+into Slack. The heading and notes sit outside the fixed-width table.
+
+```r
+rates <- data.frame(year = 2020:2021, rate = c(1234.5, 980))
+msg <- slack_table(rates, title = "Rates per 100,000 residents",
+                   notes = "Source: illustrative data", numeric_columns = "rate")
+cat(msg)
+# Optional on Windows
+# utils::writeClipboard(msg)
+# Or save a copy
+# writeLines(msg, "rates_for_slack.txt")
+```
+
+Selecting only `rate` keeps years like 2020 unformatted. By default all numeric
+columns get thousands separators and one decimal place. Use `digits = 0` for
+counts. Keep IDs with leading zeros as character strings.
+
 ### Charts and maps
 
 These helpers give `ggplot2` charts and maps a clean, consistent appearance
@@ -345,7 +366,7 @@ copy, modify, publish, and distribute it subject to the license's notice and dis
 ## Function reference you can paste into an AI chat window
 
 Copy the entire block below into a chat when the AI cannot read this repository.
-It describes all 38 exported functions in the current package (development
+It describes all 39 exported functions in the current package (development
 version 0.3.0.9000), including the Georgia shortcuts. The examples and setup
 instructions elsewhere in this README provide additional context.
 
@@ -596,6 +617,15 @@ SOCIAL CHARTS (1 function, development version)
     defaults to 1600 x 900, Threads and Bluesky to 1200 x 1200. Supply both
     pixel dimensions to override. Returns named paths invisibly. Keeps plot
     layers including watermarks. No posting or uploading.
+
+SLACK TABLES (1 function, development version)
+39. slack_table(data, title = NULL, notes = NULL, digits = 1L,
+                numeric_columns = NULL, na = "NA")
+    Return one paste-ready string with a fixed-width table in triple backticks.
+    Use cat(msg) to display it. Title and notes go outside the block. Numeric
+    columns are right-aligned. Specify numeric_columns by name to format only
+    selected measures with commas and decimal places, leaving years alone.
+    Example: cat(slack_table(df, "Rates", numeric_columns = "rate")).
 
 When proposing code, choose the relevant helpers from this reference and use
 their actual argument names. Keep data-vintage choices explicit. Use ordinary
