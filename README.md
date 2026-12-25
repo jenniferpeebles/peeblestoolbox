@@ -293,6 +293,25 @@ chart <- ggplot2::ggplot(mtcars, ggplot2::aes(factor(cyl))) +
 save_peebles_plot(chart, "cars.png")
 ```
 
+### Export charts for social media
+
+In the development version, render a ggplot directly at each output size.
+These are package defaults you can change. The helper saves files locally.
+
+```r
+paths <- save_peebles_social(chart, "cars")
+paths["twitter"]  # output/graphics/social/cars_twitter.png (1600 x 900)
+paths["threads"]  # output/graphics/social/cars_threads.png (1200 x 1200)
+paths["bluesky"]  # output/graphics/social/cars_bluesky.png (1200 x 1200)
+
+save_peebles_social(chart, "cars_portrait", platforms = "threads",
+                    width = 1080, height = 1350)
+```
+
+The helper adjusts margins and wraps plain-text titles, subtitles and captions.
+Check long labels and legends at phone size. The example chart above retains
+its DRAFT watermark. Use a plot without that layer for publication.
+
 ### GeoJSON exports
 
 Pass an `sf` object:
@@ -326,7 +345,7 @@ copy, modify, publish, and distribute it subject to the license's notice and dis
 ## Function reference you can paste into an AI chat window
 
 Copy the entire block below into a chat when the AI cannot read this repository.
-It describes all 37 exported functions in the current package (development
+It describes all 38 exported functions in the current package (development
 version 0.3.0.9000), including the Georgia shortcuts. The examples and setup
 instructions elsewhere in this README provide additional context.
 
@@ -568,6 +587,15 @@ MYSQL TABLE DESIGN (3 functions, development version, no database connection)
     and a data frame with column and final_type. Use letters, digits and
     underscores only, lowercase for columns. Allowed types are INT, BIGINT,
     DATE, TEXT, VARCHAR(1-255) and DECIMAL(p,s) with p <= 65 and s <= min(p,30).
+
+SOCIAL CHARTS (1 function, development version)
+38. save_peebles_social(plot, filename, platforms = c("twitter", "threads", "bluesky"),
+                        folder = file.path("output", "graphics", "social"),
+                        width = NULL, height = NULL, overwrite = FALSE)
+    Render a ggplot as separate PNGs with platform suffixes. Twitter (alias x)
+    defaults to 1600 x 900, Threads and Bluesky to 1200 x 1200. Supply both
+    pixel dimensions to override. Returns named paths invisibly. Keeps plot
+    layers including watermarks. No posting or uploading.
 
 When proposing code, choose the relevant helpers from this reference and use
 their actual argument names. Keep data-vintage choices explicit. Use ordinary
