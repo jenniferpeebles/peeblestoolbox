@@ -1,6 +1,5 @@
-# peeblestoolbox 0.3.0.9000
+# peeblestoolbox 0.4.0
 
-- Development version following the v0.3.0 release.
 - Added `slack_table()` for copying fixed-width tables into Slack messages.
 - Added `save_peebles_social()` for Twitter/X, Threads and Bluesky chart PNGs.
 - Added MySQL type profiling, multi-year profile merging and CREATE TABLE

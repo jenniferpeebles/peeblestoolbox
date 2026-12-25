@@ -4,38 +4,24 @@ Reusable helpers for Peebles-built data projects. Classify counties into MSAs, c
 
 ## Installation
 
-Install the released package directly from GitHub with `pak`:
+Use R 4.2 or newer. To install or upgrade to [PeeblesToolbox v0.4.0](https://github.com/jenniferpeebles/peeblestoolbox/releases/tag/v0.4.0),
+start a fresh R session and run
 
 ```r
-install.packages("pak")
-pak::pak("jenniferpeebles/peeblestoolbox@v0.3.0")
-```
-
-To install from a local checkout instead:
-
-```r
-install.packages(
-  "peeblestoolbox",
-  repos = NULL,
-  type = "source"
-)
-```
-
-During development, install directly from the package directory:
-
-```r
-install.packages(
-  "C:/path/to/peeblestoolbox",
-  repos = NULL,
-  type = "source"
-)
-```
-
-Then every project can start with:
-
-```r
+if (!requireNamespace("pak", quietly = TRUE)) install.packages("pak")
+pak::pak("jenniferpeebles/peeblestoolbox@v0.4.0")
 library(peeblestoolbox)
+packageVersion("peeblestoolbox")
+#> [1] '0.4.0'
 ```
+
+Install once, then use `library(peeblestoolbox)` in each new session.
+For ACS data, boundaries, GeoJSON or warehouse connections, install the
+optional packages you need with `install.packages()` (`tidycensus`, `tigris`,
+`sf`, or both `DBI` and `RMariaDB`, respectively).
+
+To install a local checkout, open R in the package folder and run
+`pak::local_install(".")`.
 
 ## Setup: Choose your state
 
@@ -128,8 +114,6 @@ It works offline and uses the definition verified on September 23, 2026 against
 [ARC's official county list](https://atlantaregional.org/about-arc/about-the-atlanta-region/).
 This is distinct from the Atlanta MSA and ARC's larger transportation planning
 area. The City of Atlanta is within the county footprint, not a twelfth county.
-These helpers are new in the development version after v0.3.0; install the
-updated package from a checkout containing this change to use them.
 
 ```r
 arc_counties()
@@ -182,7 +166,7 @@ Georgia and remain available for older projects.
 
 ### Draft a MySQL table definition
 
-These development helpers work offline. Read identifiers as character strings
+These helpers work offline. Read identifiers as character strings
 so leading zeros survive. Scan the data, review the suggested widths and types,
 then print the SQL. No function here executes the statement.
 
@@ -264,7 +248,7 @@ warehouse_write_chunks(
 
 ### AP city labels
 
-Use the development version's `ap_city()` for graphics and datelines.
+Use `ap_city()` for graphics and datelines.
 It checks both the city and state against the [30 exceptions in Issue #20](https://github.com/jenniferpeebles/peeblestoolbox/issues/20).
 In running text, AP generally spells out state names.
 
@@ -277,7 +261,7 @@ ap_city(c("Washington", "Charlotte"), c("DC", "NC"))
 
 ### Paste a table into Slack
 
-The development version includes a helper adapted from Script 18b in the FBI
+PeeblesToolbox includes a helper adapted from Script 18b in the FBI
 crime data project. Copy the output of `cat()`, including the triple backticks,
 into Slack. The heading and notes sit outside the fixed-width table.
 
@@ -316,7 +300,7 @@ save_peebles_plot(chart, "cars.png")
 
 ### Export charts for social media
 
-In the development version, render a ggplot directly at each output size.
+Render a ggplot directly at each output size.
 These are package defaults you can change. The helper saves files locally.
 
 ```r
@@ -366,15 +350,14 @@ copy, modify, publish, and distribute it subject to the license's notice and dis
 ## Function reference you can paste into an AI chat window
 
 Copy the entire block below into a chat when the AI cannot read this repository.
-It describes all 39 exported functions in the current package (development
-version 0.3.0.9000), including the Georgia shortcuts. The examples and setup
+It describes all 39 exported functions in PeeblesToolbox 0.4.0, including the Georgia shortcuts. The examples and setup
 instructions elsewhere in this README provide additional context.
 
 ```text
 Use the R package peeblestoolbox (PeeblesToolbox) in this project wherever its
 functions fit the task, instead of recreating those helpers. Load it with
 library(peeblestoolbox), or call peeblestoolbox::function_name(). This reference
-describes version 0.3.0.9000. Do not invent additional toolbox functions or
+describes version 0.4.0. Do not invent additional toolbox functions or
 arguments. If the installed version differs, inspect its help or args() in R.
 The signatures below are reference notation, not a script to execute as a whole.
 
@@ -557,7 +540,6 @@ CHARTS, MAPS, AND FILE EXPORTS (5 functions)
     Refuse to replace an existing file unless overwrite = TRUE.
 
 ATLANTA REGIONAL COMMISSION FOOTPRINT (2 functions)
-New after the v0.3.0 release; require an updated development installation.
 The bundled 11-county definition was verified on September 23, 2026 at
 https://atlantaregional.org/about-arc/about-the-atlanta-region/ and works offline.
 It covers Cherokee, Clayton, Cobb, DeKalb, Douglas, Fayette, Forsyth, Fulton,
@@ -594,7 +576,7 @@ AP CITY LABELS (1 function)
     Example: df$label <- ap_city(df$city, df$state).
     Atlanta in Georgia stands alone, while Atlanta in Texas gets ", Texas".
 
-MYSQL TABLE DESIGN (3 functions, development version, no database connection)
+MYSQL TABLE DESIGN (3 functions, no database connection)
 35. warehouse_suggest_types(data, max_varchar = 255L, mostly_numeric_share = 0.02)
     Scan all values as trimmed strings. Return a data frame with one row per
     column, suggested_type, blank and failure counts, max_length, notes and
@@ -609,7 +591,7 @@ MYSQL TABLE DESIGN (3 functions, development version, no database connection)
     underscores only, lowercase for columns. Allowed types are INT, BIGINT,
     DATE, TEXT, VARCHAR(1-255) and DECIMAL(p,s) with p <= 65 and s <= min(p,30).
 
-SOCIAL CHARTS (1 function, development version)
+SOCIAL CHARTS (1 function)
 38. save_peebles_social(plot, filename, platforms = c("twitter", "threads", "bluesky"),
                         folder = file.path("output", "graphics", "social"),
                         width = NULL, height = NULL, overwrite = FALSE)
@@ -618,7 +600,7 @@ SOCIAL CHARTS (1 function, development version)
     pixel dimensions to override. Returns named paths invisibly. Keeps plot
     layers including watermarks. No posting or uploading.
 
-SLACK TABLES (1 function, development version)
+SLACK TABLES (1 function)
 39. slack_table(data, title = NULL, notes = NULL, digits = 1L,
                 numeric_columns = NULL, na = "NA")
     Return one paste-ready string with a fixed-width table in triple backticks.
