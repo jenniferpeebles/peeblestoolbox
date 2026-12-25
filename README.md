@@ -242,6 +242,19 @@ warehouse_write_chunks(
 )
 ```
 
+### AP city labels
+
+Use the development version's `ap_city()` for graphics and datelines.
+It checks both the city and state against the [30 exceptions in Issue #20](https://github.com/jenniferpeebles/peeblestoolbox/issues/20).
+In running text, AP generally spells out state names.
+
+```r
+ap_city(c("Atlanta", "Athens, GA", "Dallas"), "GA")
+#> [1] "Atlanta" "Athens, Ga." "Dallas, Ga."
+ap_city(c("Washington", "Charlotte"), c("DC", "NC"))
+#> [1] "Washington" "Charlotte, N.C."
+```
+
 ### Charts and maps
 
 These helpers give `ggplot2` charts and maps a clean, consistent appearance
@@ -293,7 +306,7 @@ copy, modify, publish, and distribute it subject to the license's notice and dis
 ## Function reference you can paste into an AI chat window
 
 Copy the entire block below into a chat when the AI cannot read this repository.
-It describes all 33 exported functions in the current package (development
+It describes all 34 exported functions in the current package (development
 version 0.3.0.9000), including the Georgia shortcuts. The examples and setup
 instructions elsewhere in this README provide additional context.
 
@@ -510,6 +523,16 @@ and ARC's transportation planning area. Atlanta is not an additional county.
     Example: df[is_arc_county(county_fips = df$GEOID), , drop = FALSE].
     Or: df[is_arc_county(df$county, state = df$state), , drop = FALSE].
     Filtering preserves row order and duplicates; FALSE is not a validity check.
+
+AP CITY LABELS (1 function)
+34. ap_city(city, state)
+    Format U.S. city labels for graphics or datelines. Pass city names and
+    one state or one per row (postal code, full name, FIPS or AP abbreviation).
+    Preserve city capitalization, omit states for 30 standalone city/state
+    pairs, and standardize comma-separated suffixes. Missing or blank inputs
+    return NA. Unknown or conflicting states raise an error.
+    Example: df$label <- ap_city(df$city, df$state).
+    Atlanta in Georgia stands alone, while Atlanta in Texas gets ", Texas".
 
 When proposing code, choose the relevant helpers from this reference and use
 their actual argument names. Keep data-vintage choices explicit. Use ordinary
