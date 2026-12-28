@@ -164,6 +164,41 @@ tracts <- get_state_tracts()
 The existing `get_ga_acs()` and `get_ga_*()` boundary functions always select
 Georgia and remain available for older projects.
 
+### Review MySQL columns in a CSV
+
+These two helpers require the development checkout after v0.4.0. The CSV
+contains real sample values, so keep it in a private project folder.
+
+```r
+payments <- data.frame("ZIP Code" = c("00123", "30301"),
+                       Amount = c("12.50", "9"), check.names = FALSE)
+warehouse_export_review(payments, "payments_review.csv")
+```
+
+Open the UTF-8 CSV with columns imported as text to preserve leading zeros.
+Each row shows the original name, R class, first five values in row order,
+proposed MySQL name and type, and any profiling notes. Edit only these fields.
+
+| Field | What to enter |
+|---|---|
+| `override_name` | Leave blank to accept the name, or enter a replacement such as `postal_code`. |
+| `override_type` | Leave blank to accept the type, or enter a replacement such as `DECIMAL(12,2)`. |
+| `approved` | Enter `YES` for every reviewed row, including rows with overrides. |
+
+Save as CSV, then run the second step. The importer restores the original
+column order even if you sorted the sheet. Check that overrides fit your values.
+
+```r
+approved <- warehouse_read_review(payments, "payments_review.csv")
+cat(warehouse_create_table_sql("payments", approved))
+load_data <- payments
+names(load_data) <- approved$column
+```
+
+The review checks column names, classes and proposals. It does not detect
+every data change or convert values. Export again if the source changes.
+Existing scripts can still use the direct workflow below.
+
 ### Draft a MySQL table definition
 
 These helpers work offline. Read identifiers as character strings
@@ -350,14 +385,14 @@ copy, modify, publish, and distribute it subject to the license's notice and dis
 ## Function reference you can paste into an AI chat window
 
 Copy the entire block below into a chat when the AI cannot read this repository.
-It describes all 39 exported functions in PeeblesToolbox 0.4.0, including the Georgia shortcuts. The examples and setup
+It describes all 41 exported functions in PeeblesToolbox 0.4.0.9000, including the Georgia shortcuts. The examples and setup
 instructions elsewhere in this README provide additional context.
 
 ```text
 Use the R package peeblestoolbox (PeeblesToolbox) in this project wherever its
 functions fit the task, instead of recreating those helpers. Load it with
 library(peeblestoolbox), or call peeblestoolbox::function_name(). This reference
-describes version 0.4.0. Do not invent additional toolbox functions or
+describes version 0.4.0.9000. Do not invent additional toolbox functions or
 arguments. If the installed version differs, inspect its help or args() in R.
 The signatures below are reference notation, not a script to execute as a whole.
 
@@ -608,6 +643,16 @@ SLACK TABLES (1 function)
     columns are right-aligned. Specify numeric_columns by name to format only
     selected measures with commas and decimal places, leaving years alone.
     Example: cat(slack_table(df, "Rates", numeric_columns = "rate")).
+
+MYSQL CSV REVIEW (2 functions, development version after v0.4.0)
+40. warehouse_export_review(data, file, overwrite = FALSE)
+    Write a UTF-8 CSV with R names, classes, first five values, MySQL name
+    and type suggestions, and notes. Pause for human review. Edit override_name
+    and override_type as needed and enter YES in approved for each row.
+41. warehouse_read_review(data, file)
+    Check approvals and proposals against the original data. Return r_column,
+    column and final_type in source order for warehouse_create_table_sql().
+    Rename a copy of the data using the approved column vector before loading.
 
 When proposing code, choose the relevant helpers from this reference and use
 their actual argument names. Keep data-vintage choices explicit. Use ordinary
