@@ -1,3 +1,8 @@
+# peeblestoolbox 0.4.0.9000
+
+- Export MySQL column proposals for CSV review and import approved names and
+  types with `warehouse_export_review()` and `warehouse_read_review()`.
+
 # peeblestoolbox 0.4.0
 
 - Added `slack_table()` for copying fixed-width tables into Slack messages.
